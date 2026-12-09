@@ -59,9 +59,13 @@ def main() -> None:
     entry_file = folder / "entry.txt"
     entry_file.write_text(OUTPUT_TEXT, encoding="utf-8")
     # Read it straight back: a write that silently failed is worse
-    # than one that fails loudly.
-    if entry_file.read_text(encoding="utf-8") != OUTPUT_TEXT:
+    # than one that fails loudly. Also confirm the byte count, so an
+    # encoding surprise cannot slip a different text past the check.
+    saved = entry_file.read_text(encoding="utf-8")
+    if saved != OUTPUT_TEXT:
         sys.exit("error: entry.txt did not round-trip cleanly")
+    if entry_file.stat().st_size != len(OUTPUT_TEXT.encode("utf-8")):
+        sys.exit("error: entry.txt byte count does not match the story")
     print(f"wrote {len(STORY)}-char story to {entry_file}")
 
 
